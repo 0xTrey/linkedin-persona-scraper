@@ -19,6 +19,8 @@ cd ~/Projects/linkedin-persona-scraper
 pip install -r requirements.txt
 ```
 
+**LLM dependency:** `summarizer.py` uses [`llm-gateway`](https://github.com/0xTrey/llm-gateway) for LLM calls. If you don't have that, swap it out in `summarizer.py` — replace the `LLMGateway` import and `.chat()` call with any OpenAI-compatible client (OpenAI, Anthropic, Gemini, etc.). The interface is a single `chat(messages)` call that returns a string.
+
 ### 2. Set up env vars (macOS Keychain)
 
 ```bash
