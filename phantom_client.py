@@ -21,6 +21,7 @@ import io
 import os
 import time
 from typing import Optional
+from urllib.parse import urlsplit
 
 import requests
 
@@ -112,7 +113,13 @@ def download_csv(result_url: str) -> list[dict]:
     # PB result URLs may be relative paths on their CDN
     if result_url.startswith("/"):
         result_url = f"https://phantombuster.s3.amazonaws.com{result_url}"
-    resp = requests.get(result_url, timeout=60)
+    parsed = urlsplit(result_url)
+    if (parsed.scheme != "https" or parsed.hostname != "phantombuster.s3.amazonaws.com"
+            or parsed.username or parsed.password or parsed.port is not None):
+        raise PhantomError("Phantom result URL must use the expected HTTPS S3 host.")
+    resp = requests.get(result_url, timeout=60, allow_redirects=False)
+    if 300 <= resp.status_code < 400:
+        raise PhantomError("Phantom result URL must not redirect.")
     resp.raise_for_status()
     reader = csv.DictReader(io.StringIO(resp.text))
     return list(reader)
